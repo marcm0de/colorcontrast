@@ -1,11 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Check, X } from "lucide-react";
+import { Check, X, Wand2 } from "lucide-react";
 import type { WCAGResult } from "@/lib/color-utils";
 
 interface Props {
   result: WCAGResult;
+  onAutoFix?: () => void;
 }
 
 function Badge({ pass, label }: { pass: boolean; label: string }) {
@@ -25,7 +26,7 @@ function Badge({ pass, label }: { pass: boolean; label: string }) {
   );
 }
 
-export default function ContrastResult({ result }: Props) {
+export default function ContrastResult({ result, onAutoFix }: Props) {
   const ratioColor =
     result.ratio >= 7
       ? "text-green-400"
@@ -50,6 +51,18 @@ export default function ContrastResult({ result }: Props) {
           {result.ratio.toFixed(2)}:1
         </motion.div>
       </div>
+
+      {!result.normalAA && onAutoFix && (
+        <motion.button
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          onClick={onAutoFix}
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-semibold text-sm transition-all cursor-pointer shadow-lg shadow-purple-500/20"
+        >
+          <Wand2 size={16} />
+          Fix This — Auto-adjust to nearest passing color
+        </motion.button>
+      )}
 
       <div className="space-y-3">
         <div>

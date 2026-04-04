@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { ArrowRightLeft, Save, Sun, Moon, Palette } from "lucide-react";
 import { useAppStore } from "@/lib/store";
-import { evaluateContrast } from "@/lib/color-utils";
+import { evaluateContrast, suggestAccessibleColors } from "@/lib/color-utils";
 import ColorPicker from "@/components/ColorPicker";
 import ContrastResult from "@/components/ContrastResult";
 import LivePreview from "@/components/LivePreview";
@@ -38,6 +38,20 @@ export default function Home() {
   const handleSelectPair = (fg: string, bg: string) => {
     setForeground(fg);
     setBackground(bg);
+  };
+
+  const handleAutoFix = () => {
+    // Try adjusting foreground first (keeps background stable)
+    const fgSuggestions = suggestAccessibleColors(foreground, background, 4.5, 1);
+    if (fgSuggestions.length > 0) {
+      setForeground(fgSuggestions[0]);
+      return;
+    }
+    // Fallback: adjust background
+    const bgSuggestions = suggestAccessibleColors(background, foreground, 4.5, 1);
+    if (bgSuggestions.length > 0) {
+      setBackground(bgSuggestions[0]);
+    }
   };
 
   return (
@@ -125,7 +139,7 @@ export default function Home() {
                 darkMode ? "bg-white/5 border border-white/10" : "bg-white border border-gray-200 shadow-sm"
               }`}
             >
-              <ContrastResult result={result} />
+              <ContrastResult result={result} onAutoFix={handleAutoFix} />
             </div>
 
             <LivePreview fg={foreground} bg={background} />
